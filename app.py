@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+import views
 
 from cryptoballot import attacks, elgamal as eg, labs, merkle, pki, zkp
 from cryptoballot.ballot import ballot_hash
@@ -212,7 +213,7 @@ def guarded(fn, *args, success=None):
 
 # ----------------------------------------------------------------------------- sidebar
 PAGES = ["🏠 Overview", "🪪 Registration & CA", "🗳️ Cast a Vote", "📜 Bulletin Board",
-         "🧮 Tally & Verify", "⚔️ Attack Lab", "🧪 Math Lab", "📚 Syllabus & Security Model"]
+         "🧮 Tally & Verify", "⚔️ Attack Lab", "🧪 Math Lab", "📚 Syllabus & Security Model", "🎬 Take the tour", "🎓 Viva practice"]
 
 if "restore_pw" in ss:
     ss["pw_in"] = ss.pop("restore_pw")
@@ -676,7 +677,9 @@ def page_attack():
                         ss["attack_results"][a["key"]] = a["run"](e)
             persist(); st.rerun()
     st.caption("Door attacks need an open election. Tally attacks need a tallied election. Board attacks work on a copy, so your real election is never damaged.")
-    tabs = st.tabs(["🚪 Stopped at the door", "🧾 Caught on the board", "🕶️ Privacy"])
+    tabs = st.tabs(["🚪 Stopped at the door", "🧾 Caught on the board", "🕶️ Privacy", "✏️ Be the attacker"])
+    with tabs[-1]:
+        views.editor(e, render_report)
     for tab, group in zip(tabs, ["Stopped at the door", "Caught on the board", "Privacy"]):
         with tab:
             for a in [x for x in attacks.ATTACKS if x["group"] == group]:
@@ -699,7 +702,9 @@ def page_attack():
 def page_math():
     page_title("🧪", "Math Lab", "Weeks 3-6 and 9-11: the cryptography under the project, with live numbers.")
     grp = eg.get_group(256)
-    t = st.tabs(["Euclid & inverse", "Primality", "Totient & Fermat", "Diffie-Hellman & MITM", "ElGamal homomorphism", "Birthday attack", "Benchmark", "Classical cipher", "Stream cipher & OTP", "AES"])
+    t = st.tabs(["Euclid & inverse", "Primality", "Totient & Fermat", "Diffie-Hellman & MITM", "ElGamal homomorphism", "Birthday attack", "Benchmark", "Classical cipher", "Stream cipher & OTP", "AES", "Shamir"])
+    with t[-1]:
+        views.shamir(plot_style)
     with t[0]:
         a = st.number_input("a", 2, 10 ** 12, 240, key="m_a")
         b = st.number_input("b", 2, 10 ** 12, 46, key="m_b")
@@ -849,4 +854,4 @@ def page_syllabus():
 # ----------------------------------------------------------------------------- router
 {"🏠 Overview": page_overview, "🪪 Registration & CA": page_registration, "🗳️ Cast a Vote": page_cast,
  "📜 Bulletin Board": page_board, "🧮 Tally & Verify": page_tally, "⚔️ Attack Lab": page_attack,
- "🧪 Math Lab": page_math, "📚 Syllabus & Security Model": page_syllabus}[page]()
+ "🧪 Math Lab": page_math, "📚 Syllabus & Security Model": page_syllabus, PAGES[8]: lambda: views.guided(PAGES), PAGES[9]: views.practice}[page]()

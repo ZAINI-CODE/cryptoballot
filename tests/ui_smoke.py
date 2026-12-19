@@ -42,6 +42,8 @@ class FakeSt:
     def selectbox(self, label, options, index=0, key=None, **k): return list(options)[index] if len(list(options)) else None
     def multiselect(self, label, options, default=None, key=None, **k): return default or []
     def text_input(self, label, value="", key=None, **k): return value
+    def checkbox(self,label,value=False,**k): return value
+    def text_area(self,label,value="",**k): return value
     def number_input(self, label, min_value=None, max_value=None, value=None, key=None, **k): return value
     def slider(self, label, a, b, value, key=None, **k): return value
     def columns(self, spec, **k): return [Dummy(self) for _ in range(spec if isinstance(spec, int) else len(spec))]
@@ -111,8 +113,30 @@ print("UI smoke finished in", round(time.time() - t0, 1), "s")
 
 # fresh flow: demo election -> close -> tally -> verify through the Tally page, then pinned head
 run(P[0], ["side_reset"]); run(P[0], ["side_demo"])
-run(P[4], ["close_v"]); run(P[4], ["run_tally"]); run(P[4], ["verify_go"]); run(P[0]); run(P[5], ["atk_all"])
+run(P[4], ["close_v"]); run(P[4], ["run_tally"]); run(P[4], ["verify_go"]); run(P[0])
 res = fake.session_state["election"].result(); print("final result:", res)
 assert fake.session_state["last_report"]["ok"], fake.session_state["last_report"]
 print("TALLY FLOW OK")
+run(P[5], ["atk_all"])
 run(P[6], ["m_otp", "m_aes", "m_bday"]); print("MATH LAB v2 OK")
+run(P[5], ["edit_verify"])
+assert not fake.session_state.trial[1]["ok"]
+run(P[5], ["edit_reset"])
+assert "trial" not in fake.session_state
+run(P[6], ["toy_new"])
+run("🎬 Take the tour", ["tour_next"])
+assert fake.session_state.step == 1
+run("🎬 Take the tour", ["tour_back"])
+for _ in range(10):
+    run("🎬 Take the tour", ["tour_next"])
+assert fake.session_state.step == 0
+run("🎓 Viva practice", ["reveal"])
+run("🎓 Viva practice", ["correct"])
+run("🎓 Viva practice", ["reveal"])
+run("🎓 Viva practice", ["review"])
+assert fake.session_state.scores == [1,0]
+run("🎓 Viva practice", ["quiz_reset"])
+assert fake.session_state.scores == []
+sandbox.cleanup()
+print("EXERCISES OK")
+
