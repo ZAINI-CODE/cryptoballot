@@ -20,13 +20,15 @@ def _key(password, salt, iters):
 def encrypt_state(password, obj):
     salt, nonce = os.urandom(16), os.urandom(12)
     ct = AESGCM(_key(password, salt, ITER)).encrypt(nonce, json.dumps(obj).encode(), AAD)
-    b64 = lambda b: base64.b64encode(b).decode()
+    def b64(b):
+        return base64.b64encode(b).decode()
     return {"enc": "aes-256-gcm", "kdf": "pbkdf2-sha256", "iter": ITER, "salt": b64(salt), "nonce": b64(nonce), "ct": b64(ct)}
 
 
 def decrypt_state(password, env):
     try:
-        d = lambda k: base64.b64decode(env[k])
+        def d(k):
+            return base64.b64decode(env[k])
         pt = AESGCM(_key(password, d("salt"), env["iter"])).decrypt(d("nonce"), d("ct"), AAD)
         return json.loads(pt)
     except (InvalidTag, KeyError, ValueError):

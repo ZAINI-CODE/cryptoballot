@@ -5,14 +5,14 @@ A ballot = n exponential-ElGamal ciphertexts (one per candidate) +
   * sum proof              : the ciphertexts together encrypt exactly 1
   * token + EA blind signature : proves eligibility without identifying the voter
   * ECDSA signature by the ephemeral token key : binds the ballot to the token."""
-import json
 from dataclasses import dataclass
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from . import blind_rsa, elgamal as eg, zkp
+from . import blind_rsa, zkp
+from . import elgamal as eg
 from .modmath import modinv
 from .util import canon, sha256_hex
 

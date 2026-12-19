@@ -2,7 +2,7 @@
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from .util import canon, sha256_hex, now_iso
+from .util import canon, now_iso, sha256_hex
 
 GENESIS_PREV = "0" * 64
 

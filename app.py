@@ -1,9 +1,9 @@
 """CryptoBallot dashboard (Streamlit).  Run:  streamlit run app.py"""
-from html import escape
 import json
 import os
 import sys
 import time
+from html import escape
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -11,9 +11,10 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-import views
 
-from cryptoballot import attacks, elgamal as eg, labs, merkle, pki, zkp
+import views
+from cryptoballot import attacks, labs, merkle, pki, zkp
+from cryptoballot import elgamal as eg
 from cryptoballot.ballot import ballot_hash
 from cryptoballot.election import DEFAULT_CANDIDATES, Election, ElectionError, build_demo_election
 from cryptoballot.modmath import euler_totient, mod_exp

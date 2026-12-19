@@ -8,9 +8,12 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from . import ballot as bl, blind_rsa, board, elgamal as eg, keystore, merkle, pki, threshold as th, zkp
-from .modmath import modinv, mod_exp
-from .util import canon, now_iso, sha256_hex
+from . import ballot as bl
+from . import blind_rsa, board, keystore, merkle, pki, zkp
+from . import elgamal as eg
+from . import threshold as th
+from .modmath import mod_exp, modinv
+from .util import now_iso, sha256_hex
 
 
 class ElectionError(Exception):

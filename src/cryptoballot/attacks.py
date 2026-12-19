@@ -3,7 +3,9 @@ did the right thing (rejected the action or detected the tampering)."""
 import copy
 from dataclasses import dataclass, field
 
-from . import ballot as bl, blind_rsa, board, pki, threshold as th
+from . import ballot as bl
+from . import blind_rsa, board, pki
+from . import threshold as th
 from .election import ElectionError
 from .modmath import mod_exp, modinv
 from .verifier import verify_board
@@ -69,9 +71,10 @@ def fake_ca(e):
     eph = pki.new_key()
     token = pki.pub_bytes(eph.public_key())
     blinded, _ = blind_rsa.blind(e.ea_pub, token)
-    from .election import request_message
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.asymmetric import ec
+
+    from .election import request_message
     sig = key.sign(request_message(e.election_id, blinded), ec.ECDSA(hashes.SHA256()))
     ok = _try(e, lambda: e.issue_blind_signature(cert, sig, blinded), "Impersonation with rogue-CA certificate", ev)
     return AttackResult(ok, "Certificates not signed by the trusted CA are refused.", ev)

@@ -1,11 +1,15 @@
 """End-to-end tests: crypto, ZK proofs, PKI, election flow, verifier and every attack."""
-import os, sys
+import os
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pytest
-from cryptoballot import elgamal as eg, zkp, pki, ballot as bl
+
+from cryptoballot import attacks, labs, pki, zkp
+from cryptoballot import ballot as bl
+from cryptoballot import elgamal as eg
 from cryptoballot.election import Election, ElectionError, build_demo_election
 from cryptoballot.verifier import verify_board
-from cryptoballot import attacks, labs
 
 _cache = {}
 
@@ -117,7 +121,8 @@ def test_labs():
 
 
 if __name__ == "__main__":
-    import inspect, time
+    import inspect
+    import time
     mod = sys.modules[__name__]
     failed = 0
     for name, fn in inspect.getmembers(mod, inspect.isfunction):
@@ -135,7 +140,9 @@ if __name__ == "__main__":
 
 # ------------------------------------------------------------------ v2 additions
 import random
-from cryptoballot import threshold as th, merkle, keystore
+
+from cryptoballot import keystore, merkle
+from cryptoballot import threshold as th
 
 
 def test_shamir_threshold():
@@ -254,6 +261,7 @@ def test_fuzz_naive_mutation_always_detected():
 
 def test_fuzz_resigned_mutation_of_crypto_fields_detected():
     import copy
+
     from cryptoballot import board as bd
     e, rnd = fuzz_board(), random.Random(2)
     skip = {"name", "candidates", "ca_cert_pem", "ea_cert_pem", "ts"}

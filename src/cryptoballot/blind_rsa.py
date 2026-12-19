@@ -5,7 +5,7 @@ import hashlib
 import secrets
 from dataclasses import dataclass
 
-from .modmath import egcd, gcd, gen_prime, mod_exp, modinv
+from .modmath import gcd, gen_prime, mod_exp, modinv
 
 
 @dataclass

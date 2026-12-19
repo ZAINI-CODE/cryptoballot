@@ -1,4 +1,5 @@
 """Small, independent exercises on top of the course engine."""
+
 import copy
 import re
 import secrets
@@ -35,7 +36,7 @@ def edit_board(entries, index, action, *, field=None, value=None, other=None, si
 def polynomial(t):
     if not 2 <= t <= 8:
         raise ValueError("Threshold must be between 2 and 8.")
-    return [secrets.randbelow(Q) for _ in range(t-1)] + [1 + secrets.randbelow(Q-1)]
+    return [secrets.randbelow(Q) for _ in range(t - 1)] + [1 + secrets.randbelow(Q - 1)]
 
 
 def evaluate(coefficients, x):
@@ -51,9 +52,12 @@ def reconstruct(shares, t):
 
 
 def quiz(markdown):
-    return [(q, a.strip()) for q, a in re.findall(
-        r"^\*\*\d+\. (.+?)\*\*\s*\n(.*?)(?=^\*\*\d+\. |^## |\Z)", markdown, re.M | re.S
-    )]
+    return [
+        (q, a.strip())
+        for q, a in re.findall(
+            r"^\*\*\d+\. (.+?)\*\*\s*\n(.*?)(?=^\*\*\d+\. |^## |\Z)", markdown, re.M | re.S
+        )
+    ]
 
 
 def tour():
@@ -70,17 +74,52 @@ def tour():
     proof = e.inclusion_proof(receipt)
     counts = e.tally([1, 3])
     report = verify_board(e.board)
-    changed = edit_board(e.board, len(e.board)-1, "Increase first count", signing_key=e.ea_key)
+    changed = edit_board(e.board, len(e.board) - 1, "Increase first count", signing_key=e.ea_key)
     failed = [c["name"] for c in verify_board(changed)["checks"] if not c["ok"]]
     return [
-        ("Registration", "The CA certifies Ali after checking the roll.", {"Certificate serial": str(cert.serial_number)}, 1),
-        ("Blind token", "Ali unblinds a signature on a fresh public key for this vote.", {"Token": token.hex()}, 2),
-        ("Encryption", "Ali commits to an encrypted choice before deciding whether to audit.", {"Commitment": first}, 2),
+        (
+            "Registration",
+            "The CA certifies Ali after checking the roll.",
+            {"Certificate serial": str(cert.serial_number)},
+            1,
+        ),
+        (
+            "Blind token",
+            "Ali unblinds a signature on a fresh public key for this vote.",
+            {"Token": token.hex()},
+            2,
+        ),
+        (
+            "Encryption",
+            "Ali commits to an encrypted choice before deciding whether to audit.",
+            {"Commitment": first},
+            2,
+        ),
         ("Audit", "Ali opens this ballot to check the device and discards it.", audit, 2),
-        ("Cast", "A fresh encryption goes on the board without Ali’s name.", {"Entry": cast["i"], "Entry hash": cast["hash"]}, 2),
+        (
+            "Cast",
+            "A fresh encryption goes on the board without Ali’s name.",
+            {"Entry": cast["i"], "Entry hash": cast["hash"]},
+            2,
+        ),
         ("Receipt", "Ali keeps the ballot hash to find the encrypted vote later.", {"Receipt": receipt}, 3),
         ("Close", "The closing entry commits to the ballot list with a Merkle root.", proof, 3),
-        ("Tally", "Trustees 1 and 3 decrypt the total while trustee 2 is offline.", {"Online": [1,3], "Counts": dict(zip(e.candidates, counts))}, 4),
-        ("Verify", "An observer checks the public record independently.", {"Passed": report["ok"], "Checks": len(report["checks"]), "Head": report["head"]}, 4),
-        ("Change the result", "Re-signing the edited copy repairs its links but the counts disagree with the decryption.", {"Edited counts": changed[-1]["p"]["counts"], "Failed": failed}, 5)
+        (
+            "Tally",
+            "Trustees 1 and 3 decrypt the total while trustee 2 is offline.",
+            {"Online": [1, 3], "Counts": dict(zip(e.candidates, counts))},
+            4,
+        ),
+        (
+            "Verify",
+            "An observer checks the public record independently.",
+            {"Passed": report["ok"], "Checks": len(report["checks"]), "Head": report["head"]},
+            4,
+        ),
+        (
+            "Change the result",
+            "Re-signing the edited copy repairs its links but the counts disagree with the decryption.",
+            {"Edited counts": changed[-1]["p"]["counts"], "Failed": failed},
+            5,
+        ),
     ]

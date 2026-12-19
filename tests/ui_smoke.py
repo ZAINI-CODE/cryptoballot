@@ -1,7 +1,11 @@
 """Headless UI dry-run: executes app.py against a fake `streamlit` to catch exceptions on
 every page and every button handler. Not needed by end users."""
+import os
+import runpy
+import sys
 import tempfile
-import os, sys, time, types, runpy
+import time
+import types
 from unittest.mock import MagicMock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

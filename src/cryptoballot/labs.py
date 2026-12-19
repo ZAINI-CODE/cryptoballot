@@ -3,7 +3,7 @@ import hashlib
 import secrets
 
 from . import elgamal as eg
-from .modmath import egcd, euler_totient, fermat_test, is_probable_prime, mod_exp, modinv
+from .modmath import egcd, fermat_test, is_probable_prime, mod_exp
 
 
 def euclid_steps(a, b):

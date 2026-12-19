@@ -1,7 +1,13 @@
-import os, sys, secrets
+import os
+import secrets
+import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 import pytest
-from cryptoballot import modmath as mm, elgamal as eg, blind_rsa as br
+
+from cryptoballot import blind_rsa as br
+from cryptoballot import elgamal as eg
+from cryptoballot import modmath as mm
 
 
 def test_gcd_inverse_exp():

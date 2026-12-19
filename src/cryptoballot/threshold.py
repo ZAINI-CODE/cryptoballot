@@ -3,7 +3,7 @@ f(z) = a0 + a1 z + ... + a_{t-1} z^{t-1}  over Z_q.  Secret key x = a0.
 Trustee j holds s_j = f(j).  Public commitments C_k = g^{a_k} let anyone derive g^{s_j}."""
 import secrets
 
-from .modmath import modinv, mod_exp
+from .modmath import mod_exp, modinv
 
 
 def share_secret(grp, t, n):

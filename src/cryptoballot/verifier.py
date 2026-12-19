@@ -3,10 +3,12 @@ the whole election. Nothing here uses a secret key."""
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from . import elgamal as eg, merkle, pki, threshold as th, zkp
+from . import elgamal as eg
+from . import merkle, pki, zkp
+from . import threshold as th
 from .ballot import ballot_hash, params_from_genesis, verify_ballot
 from .board import GENESIS_PREV, entry_hash
-from .modmath import is_probable_prime, modinv, mod_exp
+from .modmath import is_probable_prime, modinv
 
 
 def verify_board(entries, expected_head=None, pinned_ca_fingerprint=None):

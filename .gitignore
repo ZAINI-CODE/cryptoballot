@@ -8,3 +8,10 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+
+.ruff_cache/
+.env*
+*.pem
+*.key
+.streamlit/secrets.toml
+*.pfx
