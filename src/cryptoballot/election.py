@@ -1,8 +1,10 @@
 """The election system: Registration CA, Election Authority (EA), Trustees, Voters,
 and the public bulletin board, wired together as one simulation."""
 import json
+import os
 import random
 import secrets
+import tempfile
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes
@@ -349,8 +351,17 @@ class Election:
 
     def save(self, path, password=None):
         state = self.to_state()
-        with open(path, "w") as f:
-            json.dump(keystore.encrypt_state(password, state) if password else state, f)
+        payload = keystore.encrypt_state(password, state) if password else state
+        with tempfile.NamedTemporaryFile(dir=os.path.dirname(os.path.abspath(path)), delete=False,
+                                         mode="w", encoding="utf8") as f:
+            temp = f.name
+        try:
+            with open(temp, "w", encoding="utf8") as out:
+                json.dump(payload, out)
+            os.replace(temp, path)
+        finally:
+            if os.path.exists(temp):
+                os.unlink(temp)
 
     @staticmethod
     def is_encrypted(path):

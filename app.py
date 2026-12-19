@@ -182,7 +182,10 @@ if "boot" not in ss:
             else:
                 ss["election"] = Election.load(STATE_PATH)
         except Exception:
-            pass
+            ss["unreadable"] = True
+if ss.get("unreadable"):
+    st.error("Local state could not be read. Back up the file and restore a valid copy before refreshing.")
+    st.stop()
 ss.setdefault("attack_results", {})
 
 
@@ -245,7 +248,7 @@ with st.sidebar:
              f'{stt["certified"]}/{stt["on_roll"]} certified · {stt["tokens"]} tokens · {stt["ballots"]} ballots</div>')
     else:
         html('<div style="color:#8C97B8;font-size:.85rem">No election loaded</div>')
-    if not ss.get("locked") and st.button("⚡ Build demo election", key="side_demo"):
+    if not ss.get("locked") and (not LOCAL or not el) and st.button("⚡ Build demo election", key="side_demo"):
         with st.spinner("Generating keys, certificates and 14 encrypted ballots…"):
             set_election(build_demo_election(20, 14, 3, 512, 3))
         flash("ok", "Demo election ready: 20 voters, 14 ballots cast, voting still open.")
@@ -642,19 +645,27 @@ def page_tally():
     st.caption("This runs the same code any outsider would run on the downloaded board. It uses no secret key.")
     pin = st.text_input("Optional: pinned head hash (detects truncation)", "", key="pin_head")
     cA, cB = st.columns([1, 2])
-    if cA.button("✔ Verify this election", key="verify_go", type="primary"):
+    verify_live = cA.button("✔ Verify this election", key="verify_go", type="primary")
+    if verify_live:
+        ss["source"] = "Current election"
         t0 = time.time()
         with st.spinner("Re-checking chain, signatures, ZK proofs and tally…"):
             ss["last_report"] = verify_board(e.board, expected_head=pin.strip() or None)
             ss["last_report_time"] = time.time() - t0
     up = cB.file_uploader("…or verify an exported board file", type=["json"], key="up_board")
-    if up is not None:
+    if up is not None and not verify_live:
+        ss.pop("last_report", None)
+        ss.pop("last_report_time", None)
+        ss["source"] = "Uploaded board"
         try:
-            data = json.load(up)
+            data = json.loads(up.getvalue())
             ss["last_report"] = verify_board(data["board"] if isinstance(data, dict) else data, expected_head=pin.strip() or None)
         except Exception as ex:
             st.error(f"Could not read file: {ex}")
+    if up is None and ss.get("source") == "Uploaded board":
+        ss.pop("last_report", None)
     if ss.get("last_report"):
+        st.caption(ss["source"])
         render_report(ss["last_report"])
         if ss.get("last_report_time"):
             st.caption(f"Verification took {ss['last_report_time']:.2f}s")

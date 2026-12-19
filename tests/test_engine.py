@@ -65,6 +65,17 @@ def test_full_election_and_verification():
     assert r["counts"] == list(e.result().values())
 
 
+def test_interrupted_save_preserves_previous_file(tmp_path, monkeypatch):
+    path = tmp_path / "state.json"
+    path.write_text("previous")
+    monkeypatch.setattr("cryptoballot.election.os.replace", lambda *a: pytest.fail("unexpected replace"))
+    monkeypatch.setattr("cryptoballot.election.json.dump", lambda *a: (_ for _ in ()).throw(OSError()))
+    with pytest.raises(OSError):
+        demo().save(path)
+    assert path.read_text() == "previous"
+    assert list(tmp_path.iterdir()) == [path]
+
+
 def test_election_save_load_roundtrip(tmp_path):
     e = demo()
     path = tmp_path / "state.json"
