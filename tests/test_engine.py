@@ -61,9 +61,9 @@ def test_full_election_and_verification():
     assert r["counts"] == list(e.result().values())
 
 
-def test_election_save_load_roundtrip(tmp_path=None):
+def test_election_save_load_roundtrip(tmp_path):
     e = demo()
-    path = "/tmp/cb_state.json"
+    path = tmp_path / "state.json"
     e.save(path)
     e2 = Election.load(path)
     assert verify_board(e2.board)["ok"] and e2.stats() == e.stats()
@@ -175,17 +175,17 @@ def test_election_inclusion_proof():
     assert merkle.verify(receipt, ip["path"], ip["root"])
 
 
-def test_keystore_and_encrypted_save():
+def test_keystore_and_encrypted_save(tmp_path):
     env = keystore.encrypt_state("pw", {"a": 1})
     assert keystore.decrypt_state("pw", env) == {"a": 1}
     with pytest.raises(ValueError):
         keystore.decrypt_state("bad", env)
     e = build_demo_election(5, 3, 3, 256, 2, seed=7)
-    e.save("/tmp/cb_enc.json", password="secret")
-    assert Election.is_encrypted("/tmp/cb_enc.json") and b"BEGIN PRIVATE" not in open("/tmp/cb_enc.json", "rb").read()
+    e.save(tmp_path / "enc.json", password="secret")
+    assert Election.is_encrypted(tmp_path / "enc.json") and b"BEGIN PRIVATE" not in open(tmp_path / "enc.json", "rb").read()
     with pytest.raises(ElectionError):
-        Election.load("/tmp/cb_enc.json", password="nope")
-    assert verify_board(Election.load("/tmp/cb_enc.json", password="secret").board)["ok"]
+        Election.load(tmp_path / "enc.json", password="nope")
+    assert verify_board(Election.load(tmp_path / "enc.json", password="secret").board)["ok"]
 
 
 def test_cast_or_audit():
@@ -265,3 +265,11 @@ def test_fuzz_resigned_mutation_of_crypto_fields_detected():
         _set(b[k]["p"], path, _mut(dict(_leaves(b[k]["p"]))[path]))
         b = bd.rechain(e.ea_key, b)              # attacker fixes every hash and signature
         assert not verify_board(b)["ok"], (b[k]["t"], path)
+
+@pytest.mark.parametrize('online', [[], [1], [1,1,2], [1,9]])
+def test_invalid_quorum(online):
+    election = build_demo_election(3, 1, group_bits=256, threshold=2)
+    election.close_voting()
+    with pytest.raises(ElectionError):
+        election.tally(online)
+    assert election.phase == 'CLOSED'

@@ -1,4 +1,5 @@
 """CryptoBallot dashboard (Streamlit).  Run:  streamlit run app.py"""
+from html import escape
 import json
 import os
 import sys
@@ -17,10 +18,11 @@ from cryptoballot.election import DEFAULT_CANDIDATES, Election, ElectionError, b
 from cryptoballot.modmath import euler_totient, mod_exp
 from cryptoballot.verifier import verify_board
 
-STATE_PATH = os.path.join(ROOT, "data", "election_state.json")
+LOCAL = os.environ.get("BALLOT_LOCAL") == "1"
+STATE_PATH = os.path.join(os.getenv("BALLOT_STATE_DIR", os.path.join(ROOT, "data")), "election_state.json")
 ss = st.session_state
 
-st.set_page_config(page_title="CryptoBallot", page_icon="🗳️", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="CryptoBallot", page_icon="🗳️", layout="wide", initial_sidebar_state="auto")
 
 # ----------------------------------------------------------------------------- theme
 ACCENT, CYAN, GREEN, AMBER, RED = "#7C5CFF", "#22D3EE", "#34D399", "#FBBF24", "#F87171"
@@ -78,6 +80,8 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label { padding: 7px 12p
 section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) { background: #7C5CFF; color: #fff; }
 </style>
 """
+CSS += """<style>.life {flex-wrap:wrap} .mono, [data-testid="stMarkdownContainer"] {overflow-wrap:anywhere}
+@media(max-width:640px){.block-container{padding:4rem 1rem 2rem!important}}</style>"""
 st.markdown(CSS, unsafe_allow_html=True)
 
 
@@ -103,7 +107,7 @@ def banner(kind, title, body=""):
 
 def check_row(ok, name, detail):
     icon = "✅" if ok else "❌"
-    return f'<div class="chk"><div class="i">{icon}</div><div><div class="t">{name}</div><div class="d">{detail}</div></div></div>'
+    return f'<div class="chk"><div class="i">{icon}</div><div><div class="t">{name}</div><div class="d">{escape(str(detail))}</div></div></div>'
 
 
 def hero(title, sub, tags=()):
@@ -152,6 +156,9 @@ def show_flash():
 
 
 def persist():
+    ss.pop("last_report", None)
+    if not LOCAL:
+        return
     os.makedirs(os.path.dirname(STATE_PATH), exist_ok=True)
     ss["election"].save(STATE_PATH, ss.get("pw") or None)
 
@@ -160,12 +167,13 @@ def set_election(el):
     ss["election"] = el
     ss["attack_results"] = {}
     ss["last_receipt"] = None
+    ss["audit_report"] = None
     persist()
 
 
 if "boot" not in ss:
     ss["boot"] = True
-    if os.path.exists(STATE_PATH):
+    if LOCAL and os.path.exists(STATE_PATH):
         try:
             if Election.is_encrypted(STATE_PATH):
                 ss["locked"] = True
@@ -206,10 +214,14 @@ def guarded(fn, *args, success=None):
 PAGES = ["🏠 Overview", "🪪 Registration & CA", "🗳️ Cast a Vote", "📜 Bulletin Board",
          "🧮 Tally & Verify", "⚔️ Attack Lab", "🧪 Math Lab", "📚 Syllabus & Security Model"]
 
+if "restore_pw" in ss:
+    ss["pw_in"] = ss.pop("restore_pw")
+if not LOCAL and not ss.get("election"):
+    st.info("Educational prototype. State resets when the app sleeps. Refreshing also starts a new session.")
 with st.sidebar:
     html('<div style="font-family:Sora;font-weight:800;font-size:1.5rem;background:linear-gradient(90deg,#fff,#B8A8FF);'
          '-webkit-background-clip:text;-webkit-text-fill-color:transparent">🗳️ CryptoBallot</div>'
-         '<div style="color:#8C97B8;font-size:.8rem;margin-bottom:10px">Verifiable e-voting · CC6306</div>')
+         '<div style="color:#8C97B8;font-size:.8rem;margin-bottom:10px">Educational prototype · CC6306</div>')
     ROLE_PAGES = {"Examiner (all pages)": PAGES,
                   "Administrator": [PAGES[i] for i in (0, 1, 3, 4, 5, 7)],
                   "Voter": [PAGES[i] for i in (2, 3, 7)],
@@ -217,24 +229,28 @@ with st.sidebar:
     role = st.selectbox("Role", list(ROLE_PAGES), key="role")
     page = st.radio("Navigate", ROLE_PAGES[role], label_visibility="collapsed", key="nav")
     st.toggle("💡 Explain mode", value=True, key="explain")
-    ss["pw"] = st.text_input("State password (optional)", type="password", key="pw_in", help="If set, the saved election file is encrypted with AES-256-GCM.")
+    if LOCAL and not ss.get("locked"):
+        ss["pw"] = st.text_input("State password (optional)", type="password", key="pw_in", help="If set, the saved election file is encrypted with AES-256-GCM.")
+        if ss.get("election") and st.button("Save with current password settings", key="save_now"):
+            persist()
+            st.success("Encrypted save" if ss["pw"] else "Saved without encryption")
     st.divider()
     el = ss.get("election")
     if el:
         stt = el.stats()
         html(pill(stt["phase"], PHASE_COLOR[stt["phase"]]) +
-             f'<div style="margin-top:10px;color:#AEB8D4;font-size:.85rem">{el.name}<br>'
+             f'<div style="margin-top:10px;color:#AEB8D4;font-size:.85rem">{escape(el.name)}<br>'
              f'{stt["certified"]}/{stt["on_roll"]} certified · {stt["tokens"]} tokens · {stt["ballots"]} ballots</div>')
     else:
         html('<div style="color:#8C97B8;font-size:.85rem">No election loaded</div>')
-    if st.button("⚡ Build demo election", key="side_demo"):
+    if not ss.get("locked") and st.button("⚡ Build demo election", key="side_demo"):
         with st.spinner("Generating keys, certificates and 14 encrypted ballots…"):
             set_election(build_demo_election(20, 14, 3, 512, 3))
         flash("ok", "Demo election ready: 20 voters, 14 ballots cast, voting still open.")
         st.rerun()
     if el and st.button("🗑️ Reset (delete election)", key="side_reset"):
         ss["election"] = None
-        if os.path.exists(STATE_PATH):
+        if LOCAL and os.path.exists(STATE_PATH):
             os.remove(STATE_PATH)
         st.rerun()
 
@@ -246,7 +262,7 @@ if ss.get("locked"):
     if st.button("Unlock", key="unlock_go", type="primary"):
         try:
             ss["election"] = Election.load(STATE_PATH, pw)
-            ss["pw"], ss["locked"] = pw, False
+            ss["restore_pw"], ss["locked"] = pw, False
             st.rerun()
         except ElectionError as ex:
             st.error(str(ex))
@@ -260,7 +276,7 @@ if ss.get("locked"):
 # ============================================================================= pages
 def page_overview():
     hero("CryptoBallot", "A verifiable e-voting system built from the cryptography taught in this course. "
-         "Votes stay secret, every voter votes once, and anyone can re-check the result.",
+         "Explore encrypted votes, single-use tokens and a publicly checkable tally using synthetic voters only.",
          ["ElGamal (homomorphic tally)", "RSA blind signatures", "ECDSA P-256", "X.509 mini-CA + CRL",
           "Zero-knowledge proofs", "Hash-chained board + Merkle proofs", "t-of-n Shamir trustees", "Cast-or-audit"])
     e = ss.get("election")
@@ -277,7 +293,7 @@ def page_overview():
                                 help="256 is for quick tests only. 512 is the demo default. 1024 is slower but stronger.")
             nt = st.slider("Trustees (key shares)", 2, 5, 3, key="new_trustees")
             thr = st.slider("Threshold: trustees needed to decrypt", 2, nt, min(2, nt), key="new_thr") if nt > 2 else 2
-            st.caption(f"Any {thr} of {nt} trustees can decrypt the tally; fewer learn nothing. A missing trustee does not block the election.")
+            st.caption(f"Any {thr} of {nt} trustees can decrypt the tally; fewer learn nothing. An outage is tolerated only while enough trustees remain.")
         if st.button("Create election", type="primary", key="create_el"):
             clean = [x.strip() for x in names]
             if "" in clean or len(set(clean)) != len(clean):
@@ -339,7 +355,7 @@ def page_overview():
         st.markdown("#### Simulate more voters")
         free = [v for v, w in e.wallets.items() if w["cert"] is not None and v not in e.issued]
         if free:
-            k = st.slider("Voters to cast random votes", 1, len(free), min(5, len(free)), key="bulk_k")
+            k = st.slider("Voters to cast random votes", 1, len(free), min(5, len(free)), key="bulk_k") if len(free) > 1 else 1
             if st.button("Cast random votes", key="bulk_go"):
                 import random
                 chosen = free[:k]
@@ -570,7 +586,7 @@ def page_board():
 
 def render_report(res):
     ok = res["ok"]
-    banner("ok" if ok else "bad", "ELECTION VERIFIED ✔  all checks passed" if ok else "VERIFICATION FAILED ✘  the board cannot be trusted",
+    banner("ok" if ok else "bad", "BOARD CHECKS PASSED ✔" if ok else "VERIFICATION FAILED ✘  the board cannot be trusted",
            f'{res["n_ballots"]} ballots · {res["n_tokens"]} tokens · head <span class="mono">{(res["head"] or "")[:16]}…</span>')
     html("".join(check_row(c["ok"], c["name"], c["detail"]) for c in res["checks"]))
 

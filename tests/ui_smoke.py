@@ -1,10 +1,13 @@
 """Headless UI dry-run: executes app.py against a fake `streamlit` to catch exceptions on
 every page and every button handler. Not needed by end users."""
+import tempfile
 import os, sys, time, types, runpy
 from unittest.mock import MagicMock
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 os.chdir(ROOT)
+sys.stdout.reconfigure(encoding="utf8")
+sys.path.insert(0, ROOT)
 
 
 class Rerun(Exception): pass
@@ -61,8 +64,9 @@ sys.modules["streamlit"] = Proxy("streamlit")
 sys.modules["plotly"] = MagicMock(); sys.modules["plotly.graph_objects"] = MagicMock()
 import plotly.graph_objects  # noqa
 
-state_path = os.path.join(ROOT, "data", "election_state.json")
-if os.path.exists(state_path): os.remove(state_path)
+sandbox = tempfile.TemporaryDirectory()
+os.environ["BALLOT_STATE_DIR"] = sandbox.name
+os.environ["BALLOT_LOCAL"] = "1"
 
 
 def run(page, press=()):
@@ -72,10 +76,11 @@ def run(page, press=()):
             runpy.run_path("app.py", run_name="__main__")
             break
         except Rerun:
-            fake.press = set()      # buttons fire once, then the app re-runs
+            assert not fake.press, fake.press
         except Stop:
             break
     leftover = fake.press
+    assert not leftover, leftover
     print(("OK   " if not leftover else "UNUSED ") + page, list(press))
 
 
@@ -92,15 +97,16 @@ run(P[1], ["rev_go"])
 run(P[2], ["req_tok"])                                  # revoked voter -> rejection path
 run(P[3], ["bb_verify"]); run(P[3])
 run(P[5])
-run(P[5], ["atk_tally"])
-run(P[4], ["close_v"]) if False else None
+run(P[5], ["atk_double"])
+
 run(P[4], ["verify_go"])
 run(P[4], ["close_v"]); run(P[4], ["run_tally"]); run(P[4], ["verify_go"]); run(P[4])
 run(P[5], ["atk_all"]); run(P[5])
-for k in ("atk_double", "atk_tamper"): run(P[5], [k])
+run(P[5], ["atk_tamper"])
 run(P[6], ["m_bday", "m_bench"])
 run(P[7]); run(P[0]); run(P[3])
 run(P[0], ["side_reset"]); run(P[0], ["side_demo"]); run(P[5], ["atk_all"])
+run(P[5], ["atk_tally"])
 print("UI smoke finished in", round(time.time() - t0, 1), "s")
 
 # fresh flow: demo election -> close -> tally -> verify through the Tally page, then pinned head

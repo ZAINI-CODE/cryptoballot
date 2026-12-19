@@ -256,7 +256,9 @@ class Election:
         """Homomorphic tally. At least `threshold` trustees publish partial decryptions with proofs."""
         if self.phase != "CLOSED":
             raise ElectionError("close voting before tallying")
-        part = sorted(participants or [t["index"] for t in self.trustees][: self.threshold])
+        part = sorted(participants if participants is not None else [t["index"] for t in self.trustees][: self.threshold])
+        if len(set(part)) != len(part) or not set(part) <= {t["index"] for t in self.trustees}:
+            self._reject("tally refused: select distinct, known trustees")
         if len(set(part)) < self.threshold:
             self._reject(f"tally refused: only {len(set(part))} trustees online, {self.threshold} needed")
         grp = self.group
