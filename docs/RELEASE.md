@@ -1,6 +1,6 @@
 # Release checklist
 
-**Educational prototype.** Use only synthetic voters and small classroom exports. Nothing has been posted or deployed.
+**Educational prototype.** Use only synthetic voters and small classroom exports. [GitHub repository](https://github.com/ZAINI-CODE/cryptoballot) · [Workflow runs](https://github.com/ZAINI-CODE/cryptoballot/actions). The hosted Streamlit demo is pending.
 
 ## What was checked
 
@@ -14,15 +14,14 @@
 | Public board | Downloaded and uploaded a demo board, verified the upload, switched back to live verification, ran the scenario batches and compared a re-signed edited count with the original. |
 | Packaging | Ruff passed. Checked tracked paths and text for private state, key headers, registration identifiers and phone patterns. Visually reviewed the included diagrams and five screenshots. |
 
-This is functional QA. It does not certify the cryptography, cover every widget combination, test physical phones or establish production safety. The CI badge in the README links to the configuration. No remote CI result is claimed. Python 3.10 uses separate Streamlit and pandas pins, pending matrix verification.
+This is functional QA. It does not certify the cryptography, cover every widget combination, test physical phones or establish production safety. The CI badge reports the latest GitHub workflow status. Python 3.10 uses separate Streamlit and pandas pins, pending matrix verification.
 
-## Before publishing
+## Release tasks
 
 - [ ] Confirm the MIT grant and rights to all course assets with any coauthors. Review the [portfolio wording](PORTFOLIO.md) for personal attribution.
-- [ ] Create the repository under your account using the suggested listing. Publish only the extracted source tree. Keep the original coursework archive, runtime state and local workspace outside it.
+- [x] Create the public repository and publish the reviewed project files. Keep the original coursework archive, runtime state and local workspace outside it.
 - [ ] Inspect the GitHub Actions matrix and container health job. Docker was unavailable locally. To reproduce, run `make docker` or `run.bat docker` with Docker installed and open [the local app](http://127.0.0.1:8501).
-- [ ] Replace the configuration badge with the repository's workflow badge after the first run.
+- [x] Link the README badge to the main branch workflow.
 - [ ] In Streamlit Community Cloud select the repository and branch, set the entry point to `app.py` at the repository root and choose Python 3.12. Leave `BALLOT_LOCAL` unset. No secrets are required. Keep `src/cryptoballot/groups.json` and `docs/VIVA_QA.md` in the checkout.
 - [ ] Open the hosted URL in two separate browser sessions. Build a demo in one and verify that the other starts empty. Recheck the demo after a refresh. Add the verified URL to the README.
 - [ ] Follow the [recording script](DEMO_SCRIPT.md), add the GIF and replace the preview. The five still images are already included.
-

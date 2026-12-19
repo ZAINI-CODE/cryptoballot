@@ -4,7 +4,7 @@ Follow an encrypted vote from registration to a public tally, then change the pu
 
 ![Local tests](https://img.shields.io/badge/local_tests-51_passed-20775B)
 ![Python 3.10–3.12](https://img.shields.io/badge/Python-3.10%E2%80%933.12-5251B5)
-[![CI configuration](https://img.shields.io/badge/CI-workflow-555)](.github/workflows/ci.yml)
+[![CI](https://github.com/ZAINI-CODE/cryptoballot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZAINI-CODE/cryptoballot/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-20775B)](LICENSE)
 
 **Educational prototype for CC6306 Information Security at Lahore Garrison University. Use synthetic data only. Unsuitable for real elections.**
@@ -20,7 +20,7 @@ A signature tells observers who signed a record. How can they check the arithmet
 
 ## Quick start
 
-Run these three commands from the repository root in a terminal with Python 3.12. On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
+Clone the repository with `git clone https://github.com/ZAINI-CODE/cryptoballot.git` and run `cd cryptoballot`. Run these three commands from the repository root in a terminal with Python 3.12. On Windows use `.venv\Scripts\python.exe` in place of `.venv/bin/python`.
 
 ```sh
 python -m venv .venv
@@ -84,4 +84,3 @@ Run `python -m pytest tests -q` and `python tests/ui_smoke.py` in the activated 
 Related voting projects include [Helios](https://vote.heliosvoting.org/), [Belenios](https://www.belenios.org/) and [ElectionGuard](https://www.electionguard.vote/). Background reading includes Shamir, *How to Share a Secret* (1979), Chaum, *Blind Signatures for Untraceable Payments* (1982), ElGamal, *A Public Key Cryptosystem and a Signature Scheme Based on Discrete Logarithms* (1985), and Adida, *Helios: Web-based Open-Audit Voting* (2008).
 
 [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
-
