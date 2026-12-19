@@ -1,35 +1,24 @@
-# CryptoBallot UI Design Notes
+# Dashboard design notes
 
-Interactive design canvas (4 key screens: Overview, Cast-or-audit, Tally & Verify, Attack Lab): https://claude.ai/artifact/G7kr4wHr7eUQD2vjzcUrEn
+CryptoBallot is an educational prototype. Show what observers can check, display the evidence behind each outcome and keep simulation limits visible.
 
-## Principles
-1. One screen per phase of the election, in the order a real election runs.
-2. Show the cryptography, not just the result: explain mode, commitments, proofs and checklists.
-3. Every defence is visible as a green DEFENDED or ✅ line with evidence.
-4. Roles reduce clutter: Voter sees 3 pages, Observer 5, Administrator 6, Examiner all 8.
+## Navigation
 
-## Tokens (implemented in the CSS block of `app.py`)
-| Token | Value | Use |
-|---|---|---|
-| Background | #0B0F1A | page |
-| Surface | #121829 | cards, border #1F2942 |
-| Text / muted | #E6EAF5 / #98A3C4 | body / secondary |
-| Accent | #7C5CFF (text variant #A895FF) | primary buttons, active nav |
-| Cyan | #22D3EE | links, info |
-| Green / Amber / Red | #34D399 / #FBBF24 / #F87171 | success / warning / failure |
-| Headings | Sora 600-800 | titles, KPI numbers |
-| Body | Inter 400-600 | text |
-| Mono | JetBrains Mono | hashes, keys, evidence |
-| Radius | 14 px cards, 10 px buttons | |
+The Examiner sees ten pages. Administrator, Voter and Observer show six, three and five pages respectively. These are teaching views with no access control. The sidebar contains the role selector, page list, explain toggle, phase and demo controls. Local mode adds save controls. On a narrow screen use the sidebar toggle.
 
-## Layout
-Left sidebar (224 px): brand, role selector, navigation, phase pill, explain toggle, state password. Main column max 1100 px: page title, lifecycle stepper, KPI row, content cards. Below 760 px the sidebar becomes a horizontal strip and rows stack.
+## Visual language
 
-## Page wireframes
-* **Overview:** stepper, 5 KPI cards, 6-step protocol strip, board activity and refusal log.
-* **Cast a Vote:** step 1 token (blind signature values), step 2 choose and prepare, commitment hash, Audit or Cast, receipt banner with Merkle proof.
-* **Tally & Verify:** result bars, trustee status with threshold, verified banner, check list.
-* **Attack Lab:** scoreboard, three tabs, attack cards with story, defence, status and evidence.
+The dark background uses #0B0F1A and cards use #121829. Violet #7C5CFF marks primary actions, cyan #22D3EE marks information and green, amber and red accompany success, warning and failure text. Use Sora, Inter and JetBrains Mono where available, with system fallbacks. Keep long hashes readable on small screens.
 
-## Accessibility
-Text contrast at least 4.5:1, real buttons and labels, touch targets 44 px, colour never the only signal (icons and words accompany green and red).
+## Interaction references
+
+- [Overview](screenshots/01-overview.png) shows the phase and voter, token and ballot counts.
+- [Cast a Vote](screenshots/02-receipt.png) separates the audit decision from the receipt.
+- [Tally & Verify](screenshots/03-verification.png) shows counts, proof evidence and the verifier checklist.
+- [Attack Lab](screenshots/04-editor.png) separates the three scenario groups from the copy editor.
+- [Math Lab](screenshots/05-shamir.png) pairs the polynomial with selectable shares.
+- The tour displays one explanation and its evidence at a time. The quiz keeps the reference answer hidden until requested.
+
+## Review targets
+
+Check at 390 and 1280 pixels. Test keyboard navigation and zoom separately before claiming accessibility compliance. The historic architecture diagram shows eight original pages. The tour and quiz now use views.py.
